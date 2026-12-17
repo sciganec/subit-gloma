@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUBIT-GLOMA Visual Lab</title>
+
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: #080d18;
+        color: #e6edf7;
+        font-family: Segoe UI, sans-serif;
+    }
+
+    #panel {
+        position: absolute;
+        top: 18px;
+        left: 18px;
+        z-index: 10;
+        padding: 18px;
+        min-width: 230px;
+        background: rgba(12, 22, 40, 0.92);
+        border: 1px solid #263b59;
+        border-radius: 10px;
+    }
+
+    h2 {
+        margin: 0 0 14px;
+        font-size: 18px;
+        color: #80c7ff;
+    }
+
+    .stat {
+        margin: 7px 0;
+        font-size: 14px;
+    }
+
+    button {
+        margin: 10px 4px 0 0;
+        padding: 8px 13px;
+        border: 1px solid #4779a8;
+        border-radius: 5px;
+        background: #173451;
+        color: white;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #24577f;
+    }
+
+    #status {
+        margin-top: 12px;
+        color: #91a9c5;
+        font-size: 12px;
+    }
+
+    #hint {
+        position: absolute;
+        bottom: 15px;
+        left: 18px;
+        color: #8295ae;
+        font-size: 12px;
+    }
+</style>
+</head>
+
+<body>
+
+<div id="panel">
+    <h2>SUBIT-GLOMA</h2>
+
+    <div class="stat">Topology: <span id="topology">—</span></div>
+    <div class="stat">Generation: <span id="generation">0</span></div>
+    <div class="stat">Population: <span id="population">0</span></div>
+    <div class="stat">Grid: <span id="grid">20 × 20</span></div>
+
+    <button id="play">Play</button>
+    <button id="step">Step</button>
+    <button id="reset">Reset</button>
+
+    <div id="status">Connecting to simulation...</div>
+</div>
+
+<div id="hint">
+    Mouse: rotate · Wheel: zoom · Right mouse: pan
+</div>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x080d18);
+
+const camera = new THREE.PerspectiveCamera(
+    45,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    100
+);
+
+camera.position.set(0, 8, 13);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.minDistance = 5;
+controls.maxDistance = 30;
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+
+const light = new THREE.DirectionalLight(0xffffff, 2.2);
+light.position.set(5, 10, 8);
+scene.add(light);
+
+const majorRadius = 4;
+const minorRadius = 1.45;
+
+const torusGeometry = new THREE.TorusGeometry(
+    majorRadius,
+    minorRadius,
+    48,
+    128
+);
+
+const torusMaterial = new THREE.MeshStandardMaterial({
+    color: 0x163451,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.28
+});
+
+const torus = new THREE.Mesh(torusGeometry, torusMaterial);
+scene.add(torus);
+
+const cellGeometry = new THREE.SphereGeometry(0.075, 12, 10);
+
+const deadMaterial = new THREE.MeshStandardMaterial({
+    color: 0x31506b,
+    transparent: true,
+    opacity: 0.55
+});
+
+const liveMaterial = new THREE.MeshStandardMaterial({
+    color: 0x42d9ff,
+    emissive: 0x087ba5,
+    emissiveIntensity: 1.4,
+    roughness: 0.3
+});
+
+const cells = [];
+
+const trajectoryGroup = new THREE.Group();
+scene.add(trajectoryGroup);
+
+const trajectoryMaterial = new THREE.LineBasicMaterial({
+    color: 0xffbd59,
+    transparent: true,
+    opacity: 0.95
+});
+
+const markerGeometry = new THREE.SphereGeometry(0.13, 16, 12);
+const markerMaterial = new THREE.MeshStandardMaterial({
+    color: 0xff6b45,
+    emissive: 0x992200,
+    emissiveIntensity: 1.5
+});
+
+const centerMarker = new THREE.Mesh(markerGeometry, markerMaterial);
+trajectoryGroup.add(centerMarker);
+
+function cellPosition(x, y, width, height) {
+    const u = 2 * Math.PI * x / width;
+    const v = 2 * Math.PI * y / height;
+
+    const radius = majorRadius + minorRadius * Math.cos(v);
+
+    return new THREE.Vector3(
+        radius * Math.cos(u),
+        minorRadius * Math.sin(v),
+        radius * Math.sin(u)
+    );
+}
+
+function createCells(width, height) {
+    for (const mesh of cells) {
+        scene.remove(mesh);
+    }
+
+    cells.length = 0;
+
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const mesh = new THREE.Mesh(cellGeometry, deadMaterial);
+
+            mesh.position.copy(cellPosition(x, y, width, height));
+
+            scene.add(mesh);
+            cells.push(mesh);
+        }
+    }
+}
+
+function renderTrajectory(state) {
+    for (const object of [...trajectoryGroup.children]) {
+        if (object !== centerMarker) {
+            trajectoryGroup.remove(object);
+            object.geometry?.dispose();
+        }
+    }
+
+    const history = state.trajectory || [];
+
+    if (history.length === 0) return;
+
+    const points = [];
+
+    for (let i = 1; i < history.length; i++) {
+        const previous = history[i - 1];
+        const current = history[i];
+
+        let dx = current.x - previous.x;
+        let dy = current.y - previous.y;
+
+        if (dx > state.width / 2) dx -= state.width;
+        if (dx < -state.width / 2) dx += state.width;
+
+        if (dy > state.height / 2) dy -= state.height;
+        if (dy < -state.height / 2) dy += state.height;
+
+        const samples = 12;
+
+        for (let j = 0; j <= samples; j++) {
+            const t = j / samples;
+
+            const x = (previous.x + dx * t + state.width) % state.width;
+            const y = (previous.y + dy * t + state.height) % state.height;
+
+            points.push(cellPosition(x, y, state.width, state.height));
+        }
+    }
+
+    if (points.length >= 2) {
+        const geometry = new THREE.BufferGeometry().setFromPoints(points);
+        const line = new THREE.Line(geometry, trajectoryMaterial);
+        trajectoryGroup.add(line);
+    }
+
+    const center = state.center;
+
+    centerMarker.position.copy(
+        cellPosition(center.x, center.y, state.width, state.height)
+    );
+}
+
+function renderState(state) {
+    if (cells.length !== state.width * state.height) {
+        createCells(state.width, state.height);
+    }
+
+    const liveSet = new Set(state.live);
+
+    cells.forEach((mesh, index) => {
+        mesh.material = liveSet.has(index)
+            ? liveMaterial
+            : deadMaterial;
+    });
+
+    renderTrajectory(state);
+
+    document.getElementById("topology").textContent = state.topology;
+    document.getElementById("generation").textContent = state.generation;
+    document.getElementById("population").textContent = state.population;
+    document.getElementById("grid").textContent =
+        `${state.width} × ${state.height}`;
+
+    document.getElementById("status").textContent = "Simulation connected";
+}
+
+async function getState() {
+    const response = await fetch("/api/state");
+    if (!response.ok) throw new Error("State request failed");
+    return response.json();
+}
+
+async function postAction(action) {
+    const response = await fetch(`/api/${action}`, {
+        method: "POST"
+    });
+
+    if (!response.ok) throw new Error(`${action} request failed`);
+
+    const state = await response.json();
+    renderState(state);
+}
+
+let playing = false;
+let timer = null;
+
+function stop() {
+    playing = false;
+    clearInterval(timer);
+    timer = null;
+    document.getElementById("play").textContent = "Play";
+}
+
+document.getElementById("play").addEventListener("click", () => {
+    if (playing) {
+        stop();
+        return;
+    }
+
+    playing = true;
+    document.getElementById("play").textContent = "Pause";
+
+    timer = setInterval(async () => {
+        try {
+            await postAction("step");
+        } catch (error) {
+            stop();
+            document.getElementById("status").textContent = error.message;
+        }
+    }, 500);
+});
+
+document.getElementById("step").addEventListener("click", async () => {
+    stop();
+
+    try {
+        await postAction("step");
+    } catch (error) {
+        document.getElementById("status").textContent = error.message;
+    }
+});
+
+document.getElementById("reset").addEventListener("click", async () => {
+    stop();
+
+    try {
+        await postAction("reset");
+    } catch (error) {
+        document.getElementById("status").textContent = error.message;
+    }
+});
+
+window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+async function initialize() {
+    try {
+        const state = await getState();
+        renderState(state);
+    } catch (error) {
+        document.getElementById("status").textContent = error.message;
+    }
+}
+
+function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+}
+
+initialize();
+animate();
+</script>
+
+</body>
+</html>
