@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUBIT-GLOMA | Standalone</title>
+    <link rel="stylesheet" href="/css/style.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "/vendor/three/three.module.js"
+        }
+    }
+    </script>
+</head>
+<body>
+    <header class="header">
+        <div>
+            <div class="brand">SUBIT-GLOMA</div>
+            <div class="subtitle">CELLULAR AUTOMATA RESEARCH ENVIRONMENT</div>
+        </div>
+        <div class="version">STANDALONE v0.2.0</div>
+    </header>
+
+    <main class="layout">
+        <section class="visual-panel">
+            <div class="panel-heading">
+                <span>3D MANIFOLD VISUALIZATION</span>
+                <span id="connection">CONNECTING...</span>
+            </div>
+            <div id="viewport"></div>
+            <div class="visual-footer">
+                <span>LEFT MOUSE — ROTATE</span>
+                <span>SCROLL — ZOOM</span>
+                <span>RIGHT MOUSE — PAN</span>
+            </div>
+        </section>
+
+        <aside class="sidebar">
+            <section class="card">
+                <div class="card-title">SIMULATION</div>
+
+                <div class="stat">
+                    <span>Generation</span>
+                    <strong id="generation">0</strong>
+                </div>
+
+                <div class="stat">
+                    <span>Population</span>
+                    <strong id="population">5</strong>
+                </div>
+
+                <div class="stat">
+                    <span>Dimensions</span>
+                    <strong id="dimensions">20 × 20</strong>
+                </div>
+
+                <div class="stat">
+                    <span>Topology</span>
+                    <strong id="topology">TORUS</strong>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-title">MANIFOLD CONFIGURATION</div>
+
+                <label class="experiment-label" for="config-width">
+                    Width
+                </label>
+                <input
+                    id="config-width"
+                    type="number"
+                    min="1"
+                    max="256"
+                    step="1"
+                    value="20"
+                >
+
+                <label class="experiment-label" for="config-height">
+                    Height
+                </label>
+                <input
+                    id="config-height"
+                    type="number"
+                    min="1"
+                    max="256"
+                    step="1"
+                    value="20"
+                >
+
+                <label class="experiment-label" for="config-topology">
+                    Topology
+                </label>
+                <select id="config-topology">
+                    <option value="plane">Plane</option>
+                    <option value="cylinder">Cylinder</option>
+                    <option value="mobius">Mobius</option>
+                    <option value="torus" selected>Torus</option>
+                    <option value="klein">Klein</option>
+                    <option value="projective">Projective</option>
+                </select>
+
+                <button id="apply-configuration" class="primary">
+                    APPLY CONFIGURATION
+                </button>
+
+                <div id="config-status" role="status" aria-live="polite">
+                    Current configuration
+                </div>
+            </section>
+            <section class="card">
+                <div class="card-title">CONTROLS</div>
+
+                <div class="controls">
+                    <button id="step">STEP</button>
+                    <button id="run" class="primary">RUN</button>
+                    <button id="reset" class="secondary">RESET</button>
+                </div>
+
+                <label class="speed-label" for="speed">
+                    Simulation speed
+                    <span id="speed-value">350 ms</span>
+                </label>
+                <input id="speed" type="range" min="80" max="1200"
+                       step="20" value="350">
+            </section>
+
+            <section class="card">
+                <div class="card-title">TRAJECTORY</div>
+                <div class="stat">
+                    <span>Recorded positions</span>
+                    <strong id="trajectory-count">1</strong>
+                </div>
+                <div class="stat">
+                    <span>History length</span>
+                    <strong id="history-length">1</strong>
+                </div>
+                <div class="stat">
+                    <span>Center X</span>
+                    <strong id="center-x">—</strong>
+                </div>
+                <div class="stat">
+                    <span>Center Y</span>
+                    <strong id="center-y">—</strong>
+                </div>
+            </section>
+
+            <section class="card experiment-card">
+                <div class="card-title">EXPERIMENT MANAGER</div>
+
+                <label class="experiment-label" for="experiment-name">
+                    Experiment name
+                </label>
+                <input
+                    id="experiment-name"
+                    type="text"
+                    maxlength="100"
+                    placeholder="My experiment"
+                >
+
+                <label class="experiment-label" for="experiment-description">
+                    Description
+                </label>
+                <textarea
+                    id="experiment-description"
+                    rows="3"
+                    maxlength="1000"
+                    placeholder="Research notes..."
+                ></textarea>
+
+                <button id="save-experiment" class="primary">
+                    SAVE EXPERIMENT
+                </button>
+
+                <div id="experiment-status" role="status" aria-live="polite">
+                    Ready
+                </div>
+
+                <div class="experiment-list-heading">
+                    SAVED EXPERIMENTS
+                    <button id="refresh-experiments" class="small-button">
+                        REFRESH
+                    </button>
+                </div>
+
+                <div id="experiment-list">
+                    <div class="empty-experiments">
+                        No experiments loaded.
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-title">SYSTEM</div>
+                <div class="system-line">ENGINE <strong>JavaScript</strong></div>
+                <div class="system-line">RENDERER <strong>Three.js 0.170</strong></div>
+                <div class="system-line">RULE <strong>B3/S23</strong></div>
+                <div class="system-line">MODE <strong>LOCAL</strong></div>
+            </section>
+        </aside>
+    </main>
+
+    <footer>
+        SUBIT-GLOMA · PER CELLULAR AD ASTRA
+    </footer>
+
+    <script type="module" src="/js/app.js"></script>
+</body>
+</html>

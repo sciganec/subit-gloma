@@ -1,0 +1,14 @@
+﻿{
+  "name": "subit-gloma",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Standalone cellular automata research environment on topological manifolds",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

@@ -14,3 +14,7 @@ Thumbs.db
 
 .pytest_cache/
 .mypy_cache/
+
+node_modules/
+
+data/

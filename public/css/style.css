@@ -1,0 +1,351 @@
+﻿:root {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #e5edf5;
+    background: #090e16;
+    font-synthesis: none;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+}
+
+.header {
+    height: 76px;
+    padding: 0 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #101925;
+    border-bottom: 1px solid #253548;
+}
+
+.brand {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.subtitle {
+    margin-top: 4px;
+    color: #8095aa;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.version {
+    color: #91b6d7;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    gap: 18px;
+    padding: 20px;
+    max-width: 1700px;
+    margin: auto;
+}
+
+.visual-panel,
+.card {
+    background: #101925;
+    border: 1px solid #253548;
+    border-radius: 8px;
+}
+
+.visual-panel {
+    min-height: 650px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.panel-heading {
+    padding: 17px 20px;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #253548;
+    color: #a9c1d8;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+}
+
+#connection {
+    color: #8bc6a5;
+}
+
+#viewport {
+    flex: 1;
+    min-height: 560px;
+    position: relative;
+}
+
+#viewport canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.visual-footer {
+    display: flex;
+    justify-content: space-around;
+    padding: 13px;
+    border-top: 1px solid #253548;
+    color: #71869a;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.card {
+    padding: 18px;
+}
+
+.card-title {
+    margin-bottom: 17px;
+    color: #91b6d7;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid #1d2b3a;
+    color: #91a2b4;
+    font-size: 12px;
+}
+
+.stat:last-child {
+    border-bottom: 0;
+}
+
+.stat strong {
+    color: #e6f1fc;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+button {
+    min-height: 38px;
+    border: 1px solid #38536d;
+    border-radius: 4px;
+    background: #192a3b;
+    color: #dceafa;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+button:hover {
+    background: #263e55;
+}
+
+button.primary {
+    background: #245d83;
+    border-color: #347eac;
+}
+
+button.primary:hover {
+    background: #30749e;
+}
+
+button.secondary {
+    grid-column: span 2;
+}
+
+.speed-label {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 22px;
+    color: #91a2b4;
+    font-size: 11px;
+}
+
+#speed {
+    width: 100%;
+    margin-top: 14px;
+    accent-color: #4c9ac9;
+}
+
+.system-line {
+    display: flex;
+    justify-content: space-between;
+    margin: 12px 0;
+    color: #91a2b4;
+    font-size: 11px;
+}
+
+.system-line strong {
+    color: #dceafa;
+    font-weight: 500;
+}
+
+footer {
+    padding: 15px;
+    text-align: center;
+    color: #64798d;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+@media (max-width: 850px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .visual-panel {
+        min-height: 500px;
+    }
+
+    #viewport {
+        min-height: 420px;
+    }
+
+    .sidebar {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    }
+}
+
+/* EXPERIMENT MANAGER */
+
+.experiment-label {
+    display: block;
+    margin: 12px 0 7px;
+    color: #91a2b4;
+    font-size: 11px;
+}
+
+.experiment-card input[type="text"],
+.experiment-card textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #30465b;
+    border-radius: 4px;
+    outline: none;
+    background: #0b1420;
+    color: #e5edf5;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.experiment-card input:focus,
+.experiment-card textarea:focus {
+    border-color: #4c9ac9;
+}
+
+.experiment-card textarea {
+    resize: vertical;
+    min-height: 65px;
+}
+
+#save-experiment {
+    width: 100%;
+    margin-top: 13px;
+}
+
+#experiment-status {
+    min-height: 30px;
+    padding: 9px 0;
+    color: #8bc6a5;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.experiment-list-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 12px 0;
+    padding-top: 13px;
+    border-top: 1px solid #253548;
+    color: #91b6d7;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.small-button {
+    min-height: 27px;
+    padding: 4px 9px;
+    font-size: 9px;
+}
+
+.empty-experiments {
+    padding: 14px 0;
+    color: #71869a;
+    font-size: 11px;
+    text-align: center;
+}
+
+.experiment-item {
+    padding: 12px 0;
+    border-bottom: 1px solid #253548;
+}
+
+.experiment-item:last-child {
+    border-bottom: 0;
+}
+
+.experiment-name {
+    color: #e5edf5;
+    font-size: 12px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.experiment-description {
+    margin-top: 5px;
+    color: #8295a8;
+    font-size: 10px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.experiment-meta {
+    margin-top: 8px;
+    color: #91a2b4;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.experiment-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-top: 10px;
+}
+
+.experiment-actions button {
+    min-height: 30px;
+    font-size: 9px;
+}
+
+.experiment-actions .delete-experiment {
+    border-color: #74434b;
+    color: #e8a0a0;
+    background: #2a1b23;
+}
